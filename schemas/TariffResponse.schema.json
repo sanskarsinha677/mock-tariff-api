@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/TariffResponse.schema.json",
+  "title": "TariffResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hs_code",
+    "country",
+    "effective_date_used",
+    "tariff",
+    "source",
+    "last_updated"
+  ],
+  "properties": {
+    "hs_code": {
+      "type": "string",
+      "pattern": "^[0-9]{6,10}$",
+      "description": "Normalized HS code (6–10 digits)."
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "Destination country (ISO 3166-1 alpha-2)."
+    },
+    "effective_date_used": {
+      "type": "string",
+      "format": "date",
+      "description": "The effective date resolved/used by the API."
+    },
+    "tariff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rate_type", "rate", "unit"],
+      "properties": {
+        "rate_type": {
+          "type": "string",
+          "enum": ["ad_valorem", "specific", "mixed"]
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "string"
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,251 @@
+openapi: 3.1.0
+info:
+  title: Mock Tariff Retrieval API
+  version: 1.0.0
+  description: >
+    Contract-first mock REST API to retrieve an indicative MFN import tariff rate
+    by HS code and destination country. This is a learning/demo API and not legally binding.
+servers:
+  - url: https://api.example.com
+    description: Example server
+tags:
+  - name: Tariffs
+    description: Tariff retrieval endpoints
+
+paths:
+  /v1/tariffs:
+    get:
+      tags: [Tariffs]
+      summary: Retrieve MFN tariff for an HS code and destination country
+      description: >
+        Returns the tariff rate for the given HS code and destination country.
+        Optionally resolves the applicable record for a provided effective date.
+      parameters:
+        - name: hs_code
+          in: query
+          required: true
+          description: HS code as a numeric string (6–10 digits).
+          schema:
+            type: string
+            pattern: "^[0-9]{6,10}$"
+          example: "847130"
+        - name: country
+          in: query
+          required: true
+          description: Destination country (ISO 3166-1 alpha-2, uppercase).
+          schema:
+            type: string
+            pattern: "^[A-Z]{2}$"
+          example: "DE"
+        - name: effective_date
+          in: query
+          required: false
+          description: >
+            Optional effective date (YYYY-MM-DD). If omitted, the latest/current rate is used.
+          schema:
+            type: string
+            format: date
+          example: "2024-01-01"
+
+      responses:
+        "200":
+          description: Tariff found
+          headers:
+            X-Request-Id:
+              description: Correlation ID for tracing
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TariffResponse"
+              examples:
+                success-example:
+                  summary: Example tariff response
+                  value:
+                    hs_code: "847130"
+                    country: "DE"
+                    effective_date_used: "2024-01-01"
+                    tariff:
+                      rate_type: "ad_valorem"
+                      rate: 0
+                      unit: "%"
+                    source: "mock-dataset"
+                    last_updated: "2026-02-11T00:00:00Z"
+                    notes: "Mock example: laptops often have 0% MFN in some regimes; values are illustrative."
+
+        "400":
+          description: Validation error (missing/invalid parameters)
+          headers:
+            X-Request-Id:
+              description: Correlation ID for tracing
+              schema:
+                type: string
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+              examples:
+                missing-country:
+                  summary: Missing required parameter
+                  value:
+                    type: "urn:mock-tariff-api:error:missing-parameter"
+                    title: "Missing required query parameter"
+                    status: 400
+                    detail: "Query parameter 'country' is required."
+                    instance: "/v1/tariffs"
+                    code: "MISSING_PARAMETER"
+                    errors:
+                      - field: "country"
+                        message: "Required query parameter is missing."
+                    request_id: "b2f1f2e6c0f14b6db4b0d0b1a2f3c4d5"
+                invalid-hs:
+                  summary: Invalid HS code format
+                  value:
+                    type: "urn:mock-tariff-api:error:invalid-parameter"
+                    title: "Invalid query parameter"
+                    status: 400
+                    detail: "Query parameter 'hs_code' must be 6–10 digits."
+                    instance: "/v1/tariffs"
+                    code: "INVALID_PARAMETER"
+                    errors:
+                      - field: "hs_code"
+                        message: "Must be a numeric string with length 6–10."
+                    request_id: "9c0fd5f7b0d24b9aa8d2c4a2ff4e1f1a"
+
+        "404":
+          description: No tariff found for valid inputs
+          headers:
+            X-Request-Id:
+              description: Correlation ID for tracing
+              schema:
+                type: string
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+              examples:
+                not-found:
+                  summary: Tariff not found
+                  value:
+                    type: "urn:mock-tariff-api:error:not-found"
+                    title: "Tariff not found"
+                    status: 404
+                    detail: "No tariff data found for hs_code=999999 and country=DE."
+                    instance: "/v1/tariffs"
+                    code: "NOT_FOUND"
+                    request_id: "7a4b0f2e0c0d4b5d8e0c0c1a2b3c4d5e"
+
+        "500":
+          description: Server error
+          headers:
+            X-Request-Id:
+              description: Correlation ID for tracing
+              schema:
+                type: string
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+              examples:
+                internal:
+                  summary: Internal server error
+                  value:
+                    type: "urn:mock-tariff-api:error:internal"
+                    title: "Internal Server Error"
+                    status: 500
+                    detail: "An unexpected error occurred."
+                    instance: "/v1/tariffs"
+                    code: "INTERNAL_ERROR"
+                    request_id: "d1f5a9b8c7e64a8f9a1b2c3d4e5f6789"
+
+components:
+  schemas:
+    TariffResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - hs_code
+        - country
+        - effective_date_used
+        - tariff
+        - source
+        - last_updated
+      properties:
+        hs_code:
+          type: string
+          pattern: "^[0-9]{6,10}$"
+          description: Normalized HS code (6–10 digits).
+        country:
+          type: string
+          pattern: "^[A-Z]{2}$"
+          description: Destination country (ISO 3166-1 alpha-2).
+        effective_date_used:
+          type: string
+          format: date
+          description: The effective date resolved/used by the API.
+        tariff:
+          type: object
+          additionalProperties: false
+          required: [rate_type, rate, unit]
+          properties:
+            rate_type:
+              type: string
+              enum: [ad_valorem, specific, mixed]
+              description: Type of duty rate.
+            rate:
+              type: number
+              minimum: 0
+              description: Numeric rate amount (e.g., percent for ad_valorem).
+            unit:
+              type: string
+              description: Unit of the rate (e.g., %, EUR/kg).
+        source:
+          type: string
+          description: Data source identifier (mock).
+        last_updated:
+          type: string
+          format: date-time
+          description: Timestamp indicating last dataset update.
+        notes:
+          type: string
+          description: Optional human-readable note.
+
+    ProblemDetails:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          description: Stable URI/URN that identifies the problem type.
+        title:
+          type: string
+          description: Short summary of the problem type.
+        status:
+          type: integer
+          description: HTTP status code.
+        detail:
+          type: string
+          description: Human-readable explanation specific to this occurrence.
+        instance:
+          type: string
+          description: Request path or URI identifying the specific occurrence.
+        code:
+          type: string
+          description: Application-specific stable error code.
+        errors:
+          type: array
+          description: Field-level validation errors (optional).
+          items:
+            type: object
+            additionalProperties: false
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+        request_id:
+          type: string
+          description: Correlation ID for tracing.

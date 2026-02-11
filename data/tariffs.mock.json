@@ -1,0 +1,50 @@
+[
+  {
+    "hs_code": "847130",
+    "country": "DE",
+    "effective_from": "2023-01-01",
+    "effective_to": "2023-12-31",
+    "rate_type": "ad_valorem",
+    "rate": 0,
+    "unit": "%",
+    "source": "mock-dataset",
+    "last_updated": "2026-02-11T00:00:00Z",
+    "notes": "Illustrative only."
+  },
+  {
+    "hs_code": "847130",
+    "country": "DE",
+    "effective_from": "2024-01-01",
+    "effective_to": null,
+    "rate_type": "ad_valorem",
+    "rate": 0,
+    "unit": "%",
+    "source": "mock-dataset",
+    "last_updated": "2026-02-11T00:00:00Z",
+    "notes": "Illustrative only."
+  },
+  {
+    "hs_code": "100630",
+    "country": "DE",
+    "effective_from": "2024-01-01",
+    "effective_to": null,
+    "rate_type": "ad_valorem",
+    "rate": 5.5,
+    "unit": "%",
+    "source": "mock-dataset",
+    "last_updated": "2026-02-11T00:00:00Z",
+    "notes": "Illustrative only."
+  },
+  {
+    "hs_code": "870322",
+    "country": "DE",
+    "effective_from": "2024-01-01",
+    "effective_to": null,
+    "rate_type": "ad_valorem",
+    "rate": 10,
+    "unit": "%",
+    "source": "mock-dataset",
+    "last_updated": "2026-02-11T00:00:00Z",
+    "notes": "Illustrative only."
+  }
+]
